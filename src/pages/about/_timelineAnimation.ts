@@ -4,27 +4,29 @@
  */
 import type { TimelineEntry } from './_timeline';
 
-const COLUMN_PX = 260;
 const DWELL_MS = 4500;
 const MOVE_MS = 700;
 const RETURN_MS = 1000;
 
 export interface TimelineYear {
   year: string;
+  /** 年号ボタンに対応する radio の id */
+  radioId: string;
   /** 帯が占める最初の項目の index */
   start: number;
   /** 帯が占める最後の項目の index */
   end: number;
 }
 
-/** entries は from 昇順であること */
+/** entries は from 昇順であること。違反はビルド時に throw する */
 export function groupByYear(entries: TimelineEntry[]): TimelineYear[] {
   const years: TimelineYear[] = [];
   entries.forEach(({ from }, index) => {
+    if (index > 0 && from < entries[index - 1].from) throw new Error(`timeline が from 昇順でない: ${from}`);
     const year = from.slice(0, 4);
     const last = years[years.length - 1];
     if (last?.year === year) last.end = index;
-    else years.push({ year, start: index, end: index });
+    else years.push({ year, radioId: `tl-${years.length + 1}`, start: index, end: index });
   });
   return years;
 }
@@ -37,36 +39,42 @@ export function buildTimelineAnimation(entries: TimelineEntry[]): { years: Timel
   const years = groupByYear(entries);
   const yearCount = years.length;
   const totalMs = yearCount * DWELL_MS + (yearCount - 1) * MOVE_MS + RETURN_MS;
-  const edgeMin = `calc(100vw - ${entries.length * COLUMN_PX}px - 2 * var(--htl-pad))`;
+  const edgeMin = `calc(100vw - ${entries.length} * var(--htl-col) - 2 * var(--htl-pad))`;
   const offset = ({ start }: TimelineYear): string =>
-    `max(${start === 0 ? 0 : -start * COLUMN_PX}px, ${edgeMin})`;
+    `max(calc(${-start} * var(--htl-col)), ${edgeMin})`;
 
-  const stops = years.flatMap((year, k) => {
-    const dwellStartMs = k * (DWELL_MS + MOVE_MS);
+  const stops = years.flatMap((_, yearIndex) => {
+    const dwellStartMs = yearIndex * (DWELL_MS + MOVE_MS);
     return [
-      { at: percent(dwellStartMs, totalMs), year: k },
-      { at: percent(dwellStartMs + DWELL_MS, totalMs), year: k },
+      { at: percent(dwellStartMs, totalMs), yearIndex },
+      { at: percent(dwellStartMs + DWELL_MS, totalMs), yearIndex },
     ];
   });
 
-  const stepFrames = [...stops.map(({ at, year }) => `${at}{transform:translateX(${offset(years[year])})}`), `100%{transform:translateX(${offset(years[0])})}`];
+  const stepFrames = [
+    ...stops.map(({ at, yearIndex }) => `${at}{transform:translateX(${offset(years[yearIndex])})}`),
+    `100%{transform:translateX(${offset(years[0])})}`,
+  ];
 
-  const dotKeyframes = years.map((_, k) => {
-    const color = (year: number): string => `background-color:var(${year === k ? '--accent' : '--divider'})`;
-    const frames = [...stops.map(({ at, year }) => `${at}{${color(year)}}`), `100%{${color(0)}}`];
-    return `@keyframes htl-dot-${k + 1}{${frames.join('')}}`;
+  const dotKeyframes = years.map((_, labelYearIndex) => {
+    const color = (yearIndex: number): string =>
+      `background-color:var(${yearIndex === labelYearIndex ? '--accent' : '--divider'})`;
+    const frames = [...stops.map(({ at, yearIndex }) => `${at}{${color(yearIndex)}}`), `100%{${color(0)}}`];
+    return `@keyframes htl-dot-${labelYearIndex + 1}{${frames.join('')}}`;
   });
 
-  const dotNames = years.map((_, k) => `.htl-dots label[for="tl-${k + 1}"]{animation-name:htl-dot-${k + 1}}`);
-
-  const pinned = years.map(
-    (year, k) =>
-      `#tl-${k + 1}:checked ~ .center .htl{animation:none;transform:translateX(${offset(year)})}` +
-      `#tl-${k + 1}:checked ~ .center .htl-dots label{animation:none}` +
-      `#tl-${k + 1}:checked ~ .center .htl-dots label[for="tl-${k + 1}"]{background-color:var(--accent)}`,
+  const dotNames = years.map(
+    ({ radioId }, labelYearIndex) => `.htl-dots label[for="${radioId}"]{animation-name:htl-dot-${labelYearIndex + 1}}`,
   );
 
-  // reduced-motion では帯を動かさず、about.css 側で横スクロールにする
+  const pinned = years.map(
+    (year) =>
+      `#${year.radioId}:checked ~ .center .htl{animation:none;transform:translateX(${offset(year)})}` +
+      `#${year.radioId}:checked ~ .center .htl-dots label{animation:none}` +
+      `#${year.radioId}:checked ~ .center .htl-dots label[for="${year.radioId}"]{background-color:var(--accent)}`,
+  );
+
+  // reduced-motion では帯を動かさず about.css 側で横スクロールにするので、年号で固定する規則も同じ条件で閉じる
   const css = [
     '@media (prefers-reduced-motion:no-preference){',
     `@keyframes htl-step{${stepFrames.join('')}}`,
@@ -74,8 +82,8 @@ export function buildTimelineAnimation(entries: TimelineEntry[]): { years: Timel
     `.htl{animation:htl-step ${totalMs}ms linear infinite}`,
     `.htl-dots label{animation-duration:${totalMs}ms}`,
     ...dotNames,
-    '}',
     ...pinned,
+    '}',
   ].join('\n');
 
   return { years, css };

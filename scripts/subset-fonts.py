@@ -15,15 +15,22 @@ import urllib.request
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Optional
+from typing import Literal, NamedTuple, TypedDict
 
 from fontTools.subset import main as subset_main
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 FONTS_RAW_URL = "https://github.com/google/fonts/raw/main/ofl"
-# 初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
-SOURCES: dict[str, dict] = {
+
+
+class FontSource(TypedDict):
+    files: dict[str, str]
+    ofl_sha256: str
+
+
+# sha256 は初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
+SOURCES: dict[str, FontSource] = {
     "archivo": {
         "files": {
             "Archivo[wdth,wght].ttf": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
@@ -45,12 +52,21 @@ LATIN_EXTRA = "—"
 LATIN_MAX_CODEPOINT = 0xFF
 
 AxisLimits = dict[str, tuple[int, int]]
+Face = Literal["latin", "all"]
 
-# (出力 woff2, 元フォント族, 元ファイル, 対象面, 可変軸の制限)
-OUTPUTS: list[tuple[str, str, str, str, Optional[AxisLimits]]] = [
-    ("archivo-latin.woff2", "archivo", "Archivo[wdth,wght].ttf", "latin", {"wght": (400, 600), "wdth": (100, 125)}),
-    ("ibmplexsansjp-300.woff2", "ibmplexsansjp", "IBMPlexSansJP-Light.ttf", "all", None),
-    ("ibmplexsansjp-600.woff2", "ibmplexsansjp", "IBMPlexSansJP-SemiBold.ttf", "all", None),
+
+class FontOutput(NamedTuple):
+    name: str
+    family: str
+    filename: str
+    face: Face
+    axis_limits: AxisLimits | None
+
+
+OUTPUTS: list[FontOutput] = [
+    FontOutput("archivo-latin.woff2", "archivo", "Archivo[wdth,wght].ttf", "latin", {"wght": (400, 600), "wdth": (100, 125)}),
+    FontOutput("ibmplexsansjp-300.woff2", "ibmplexsansjp", "IBMPlexSansJP-Light.ttf", "all", None),
+    FontOutput("ibmplexsansjp-600.woff2", "ibmplexsansjp", "IBMPlexSansJP-SemiBold.ttf", "all", None),
 ]
 
 
@@ -127,13 +143,14 @@ def ensure_ofl(family: str, cache_dir: Path) -> Path:
     return ofl_path
 
 
-def charset_of(face: str, latin: str, all_chars: str) -> str:
+def charset_of(face: Face, latin: str, all_chars: str) -> str:
     return latin if face == "latin" else all_chars
 
 
 def restrict_axes(ttf_path: Path, limits: AxisLimits, cache_dir: Path) -> Path:
     """可変フォントの軸を制限した TTF を作る。制限しないと font-weight: 300 で本当に細く出てしまう"""
-    font = TTFont(ttf_path)
+    # recalcTimestamp=False: 保存のたびに head.modified が現在時刻になり woff2 が毎回変わるのを防ぐ
+    font = TTFont(ttf_path, recalcTimestamp=False)
     instantiateVariableFont(font, limits, inplace=True)
     partial_path = cache_dir / f"{ttf_path.stem}.partial.ttf"
     font.save(partial_path)
@@ -147,15 +164,15 @@ def generate(html_dir: Path, out_dir: Path, cache_dir: Path) -> None:
     (out_dir / "charset-all.txt").write_text(all_chars + "\n", encoding="utf-8")
     for family in SOURCES:
         (out_dir / f"OFL-{family}.txt").write_bytes(ensure_ofl(family, cache_dir).read_bytes())
-    for output_name, family, filename, face, axis_limits in OUTPUTS:
-        source_path = ensure_ttf(family, filename, cache_dir)
-        if axis_limits:
-            source_path = restrict_axes(source_path, axis_limits, cache_dir)
-        output_path = out_dir / output_name
+    for output in OUTPUTS:
+        source_path = ensure_ttf(output.family, output.filename, cache_dir)
+        if output.axis_limits:
+            source_path = restrict_axes(source_path, output.axis_limits, cache_dir)
+        output_path = out_dir / output.name
         subset_main(
             [
                 str(source_path),
-                f"--text-file={out_dir / f'charset-{face}.txt'}",
+                f"--text-file={out_dir / f'charset-{output.face}.txt'}",
                 "--flavor=woff2",
                 "--layout-features=*",
                 f"--output-file={output_path}",
@@ -167,18 +184,18 @@ def generate(html_dir: Path, out_dir: Path, cache_dir: Path) -> None:
 def check(html_dir: Path, out_dir: Path, cache_dir: Path) -> bool:
     latin, all_chars = collect_charset(html_dir)
     is_ok = True
-    for output_name, family, filename, face, _ in OUTPUTS:
-        source_cmap = set(TTFont(ensure_ttf(family, filename, cache_dir)).getBestCmap())
-        output_path = out_dir / output_name
+    for output in OUTPUTS:
+        source_cmap = set(TTFont(ensure_ttf(output.family, output.filename, cache_dir)).getBestCmap())
+        output_path = out_dir / output.name
         if not output_path.exists():
             print(f"{output_path} が無い", file=sys.stderr)
             is_ok = False
             continue
         output_cmap = set(TTFont(output_path).getBestCmap())
         # 元フォントが持たない字はサブセット化でも出せないので除外する
-        missing = [c for c in charset_of(face, latin, all_chars) if ord(c) in source_cmap and ord(c) not in output_cmap]
+        missing = [c for c in charset_of(output.face, latin, all_chars) if ord(c) in source_cmap and ord(c) not in output_cmap]
         if missing:
-            print(f"{output_name} に不足: {''.join(missing)}", file=sys.stderr)
+            print(f"{output.name} に不足: {''.join(missing)}", file=sys.stderr)
             is_ok = False
     return is_ok
 

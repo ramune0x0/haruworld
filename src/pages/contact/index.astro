@@ -1,0 +1,35 @@
+---
+// Email は末尾の inline script で実行時に組み立てる。Cloudflare Email Obfuscation は
+// HTML 中のアドレス文字列に反応して JS を注入するため、リテラルを残さない
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import CloseLink from '../../components/CloseLink.astro';
+import SimpleIcon from '../../components/SimpleIcon.astro';
+import '../../styles/contact.css';
+import { snsLinks } from './_sns';
+---
+
+<Layout title="haruworld">
+  <PageHead label="Contact" />
+  <main class="page-contact">
+    <div class="contact-block">
+      <p class="contact-lead">お仕事のご相談・ご連絡は Email へ。</p>
+      <a class="contact-mail" href="#" data-email-user="h.minemura.0x" data-email-domain="gmail.com"><span data-email-text>h.minemura.0x [at] gmail.com</span></a>
+
+      <p class="label contact-sns-label">SNS</p>
+      <nav class="contact-sns" aria-label="SNS">
+        {snsLinks.map(({ service, href, handle, icon }) => <a href={href} aria-label={`${service} ${handle}`}><SimpleIcon name={icon} /><span>{handle}</span></a>)}
+      </nav>
+    </div>
+  </main>
+  <CloseLink />
+
+  <script is:inline>
+    for (const el of document.querySelectorAll('[data-email-user][data-email-domain]')) {
+      const address = `${el.dataset.emailUser}@${el.dataset.emailDomain}`;
+      el.href = `mailto:${address}`;
+      const text = el.querySelector('[data-email-text]');
+      if (text) text.textContent = address;
+    }
+  </script>
+</Layout>
