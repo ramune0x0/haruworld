@@ -44,4 +44,4 @@
 }
 .htl-dots label:hover { background-color: var(--ink-3); }
 
-@media (prefers-reduced-motion: reduce) { .htl-wrap { overflow-x: auto; } .htl-dots { display: none; } }
+@media (prefers-reduced-motion: reduce) { .htl-wrap { overflow-x: auto; } .htl-dots, .htl-radio { display: none; } }
