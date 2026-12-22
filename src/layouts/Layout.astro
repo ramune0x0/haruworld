@@ -5,13 +5,21 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  variant: 'title' | 'screen';
+  inlineLatin?: boolean;
+  preloadBold?: boolean;
+  scrollSnap?: boolean;
 }
-const { title, description = 'Haruworld — Engineer & Designer', variant } = Astro.props;
+const {
+  title,
+  description = '峯村 春 — Engineer / Designer',
+  inlineLatin = false,
+  preloadBold = false,
+  scrollSnap = false,
+} = Astro.props;
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class={scrollSnap ? 'snap' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,9 +27,9 @@ const { title, description = 'Haruworld — Engineer & Designer', variant } = As
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="icon" type="image/x-icon" sizes="32x32" href="/favicon.ico" />
-    <FontFaces inline={variant === 'title'} />
+    <FontFaces inlineLatin={inlineLatin} preloadBold={preloadBold} />
   </head>
   <body>
-    <div class={`wrap wrap--${variant}`}><slot /></div>
+    <slot />
   </body>
 </html>
