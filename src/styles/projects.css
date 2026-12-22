@@ -1,0 +1,26 @@
+.snap { scroll-snap-type: y mandatory; }
+.snap body { display: block; }
+.slide { position: relative; height: 100svh; scroll-snap-align: start; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; column-gap: clamp(24px, 4vw, 64px); background: linear-gradient(to right, transparent 33.333%, var(--ground-2) 33.333%); }
+.slide-visual { grid-column: 2; grid-row: 1; height: 100svh; display: grid; align-content: center; justify-items: end; overflow: hidden; padding-left: clamp(24px, 4vw, 64px); padding-right: var(--gutter); }
+.slide-visual img, .slide-visual video { display: block; width: 100%; height: auto; object-fit: contain; }
+.slide-visual .slide-poster { display: none; }
+.slide-text { grid-column: 1; grid-row: 1; display: grid; gap: 2px; justify-items: start; padding-left: var(--gutter); padding-right: 24px; font-size: var(--sm); color: var(--ink-2); }
+.slide-title { font-family: var(--ff-latin); font-size: clamp(2.25rem, 4.4vw, 4rem); font-weight: 600; line-height: 1.05; letter-spacing: 0; color: var(--ink); margin-bottom: 20px; text-wrap: balance; }
+.slide-when { font-family: var(--ff-latin); font-variant-numeric: tabular-nums; letter-spacing: .08em; color: var(--ink-3); }
+.slide-sub { font-family: var(--ff-latin); color: var(--ink-3); }
+.slide-body { font-size: var(--base); line-height: 1.6; margin-top: 6px; }
+.rec-links { display: flex; gap: 20px; margin-top: 12px; font-family: var(--ff-latin); font-size: var(--sm); letter-spacing: .12em; text-transform: uppercase; }
+.rec-links a { color: var(--accent); font-weight: 500; }
+.slide--end { display: grid; align-content: center; }
+.page-end { grid-column: 1 / -1; justify-self: center; width: min(100% - 2 * var(--gutter), 720px); }
+.page-end .close-row { padding-top: 0; }
+@media (max-width: 760px) {
+  .slide { grid-template-columns: 1fr; height: auto; min-height: 100svh; padding-right: var(--gutter); padding-block: 72px 48px; row-gap: 24px; background: none; }
+  .slide--end { height: 100svh; background: linear-gradient(to right, transparent 33.333%, var(--ground-2) 33.333%); }
+  .slide-visual, .slide-text { grid-column: 1; grid-row: auto; padding-left: 0; }
+  .slide-visual { height: auto; aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-visual video { display: none; }
+  .slide-visual .slide-poster { display: block; }
+}
