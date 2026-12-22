@@ -18,7 +18,7 @@ import { snsLinks } from './_sns';
 
       <p class="label contact-sns-label">SNS</p>
       <nav class="contact-sns" aria-label="SNS">
-        {snsLinks.map(({ href, handle, icon }) => <a href={href}><SimpleIcon name={icon} /><span>{handle}</span></a>)}
+        {snsLinks.map(({ service, href, handle, icon }) => <a href={href} aria-label={`${service} ${handle}`}><SimpleIcon name={icon} /><span>{handle}</span></a>)}
       </nav>
     </div>
   </main>
