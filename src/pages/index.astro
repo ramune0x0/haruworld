@@ -1,31 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import TopBar from '../components/TopBar.astro';
-import { formatBuildDateJst } from '../components/buildDate';
 import '../styles/title.css';
+
+const doors = [
+  { href: '/about/', word: 'ABOUT ME', label: 'About me', note: '経歴' },
+  { href: '/projects/', word: 'PROJECTS', label: 'Projects', note: '作品' },
+  { href: '/contact/', word: 'CONTACT', label: 'Contact', note: '連絡先' },
+];
+const NBSP = ' ';
 ---
 
-<Layout title="Haruworld — Engineer & Designer">
-  <TopBar />
-
-  <section class="title">
-    <div class="frame frame--rooms" aria-label="タイトル画面">
-      <div class="cam" aria-hidden="true"><div class="world"><div class="hall"><i class="floor"></i><i class="ceil"></i><i class="wall wall--r"></i><i class="wall wall--l"></i><i class="wall wall--end"></i></div></div></div>
-      <div class="frame__hud hud">
-        <span>SCENE 00 / TITLE</span>
-        <span>{formatBuildDateJst()}</span>
-      </div>
-      <p class="side side--l hud hud--on">Engineer &amp; Designer</p>
-      <p class="side side--r hud">Haru Minemura</p>
-      <div class="frame__title">
-        <h1>HARUWORLD<span class="cur" aria-hidden="true"></span></h1>
-      </div>
-      <nav class="start" aria-label="主要ページ">
-        <a href="/about/"><strong>ABOUT</strong></a>
-        <a href="/projects/"><strong>PROJECTS</strong></a>
-        <a href="/skills/"><strong>SKILLS</strong></a>
-        <a href="/contact/"><strong>CONTACT</strong></a>
-      </nav>
+<Layout title="峯村 春 — Haru Minemura" inlineLatin>
+  <main class="title">
+    <div>
+      <h1 class="name">haruworld</h1>
+      <p class="tagline">Engineer / Designer — 42 Tokyo</p>
     </div>
-  </section>
+    <nav class="doors" aria-label="入口">
+      {doors.map(({ href, word, label, note }) => (
+        <a href={href}>
+          <h2 aria-label={label}>{[...word].map((ch) => <span>{ch === ' ' ? NBSP : ch}</span>)}</h2>
+          <p>{note}</p>
+        </a>
+      ))}
+    </nav>
+  </main>
 </Layout>
