@@ -26,7 +26,7 @@ IBM Plex Sans JP のウェイト: 本文 300、強調 600 だけが使われる�
 - IBM Plex Sans JP は 300 と 600 の静的 2 本 (全文字)
 - Latin / JP の unicode-range 分割は廃止する。Archivo 指定の要素に混ざる和文は Plex へのフォールバックで描画する
 - トップは Archivo だけ data URI で埋め込み (`font-display: block`)。Plex も埋め込むと HTML が 100KB を超えるので外部ファイルのままにする
-- 却下: 埋め込み無しで全ページが同じ preload を使う案 (HTML 5KB、3 リクエスト)。トップの初回描画が Archivo の取得を待つ。トップは「1 リクエスト」を保つ方針 (0001) と合わない
+- 却下: 埋め込み無しで全ページが同じ preload を使う案 (HTML 5KB、3 リクエスト)。ワードマークが Archivo の到着まで出ない (FOUT 回避に反する)。トップは「1 リクエスト」を保つ方針 (0001) と合わない
 
 ## 影響
 
