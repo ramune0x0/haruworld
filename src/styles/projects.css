@@ -11,7 +11,7 @@
 .slide-body { font-size: var(--base); line-height: 1.6; margin-top: 6px; }
 .rec-links { display: flex; gap: 20px; margin-top: 12px; font-family: var(--ff-latin); font-size: var(--sm); letter-spacing: .12em; text-transform: uppercase; }
 .rec-links a { color: var(--accent); font-weight: 500; }
-.slide--end { display: grid; align-content: center; }
+.slide--end { align-content: center; }
 .page-end { grid-column: 1 / -1; justify-self: center; width: min(100% - 2 * var(--gutter), 720px); }
 .page-end .close-row { padding-top: 0; }
 @media (max-width: 760px) {

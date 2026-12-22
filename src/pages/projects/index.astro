@@ -24,7 +24,7 @@ const entries = [...projectEntries].sort((a, b) => b.date.localeCompare(a.date))
           {entry.visual.kind === 'video' ? (
             <>
               <video src={entry.visual.src} poster={entry.visual.poster.src} muted autoplay loop playsinline></video>
-              <Image class="slide-poster" src={entry.visual.poster} alt={entry.visual.alt} width={1280} loading="lazy" />
+              <Image class="slide-poster" src={entry.visual.poster} alt={entry.visual.alt} loading="lazy" />
             </>
           ) : (
             <Image
@@ -40,14 +40,7 @@ const entries = [...projectEntries].sort((a, b) => b.date.localeCompare(a.date))
           <h2 class="slide-title">{entry.title}</h2>
           <span class="slide-when">{entry.date}</span>
           <span class="slide-sub">{entry.tech}</span>
-          <span class="slide-body">
-            {entry.description.map((line, i) => (
-              <>
-                {i > 0 && <br />}
-                {line.map((segment) => (typeof segment === 'string' ? segment : <span class="nb">{segment.nowrap}</span>))}
-              </>
-            ))}
-          </span>
+          <span class="slide-body">{entry.description.map((line, i) => (<>{i > 0 && <br />}{line.map((segment) => (typeof segment === 'string' ? segment : <span class="nb">{segment.nowrap}</span>))}</>))}</span>
           {entry.links.length > 0 && (
             <span class="rec-links">{entry.links.map((link) => <a href={link.href}>{link.label}</a>)}</span>
           )}
