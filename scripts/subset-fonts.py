@@ -15,19 +15,20 @@ import urllib.request
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import NamedTuple, TypedDict
+from typing import Literal, NamedTuple, TypedDict
 
 from fontTools.subset import main as subset_main
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 FONTS_RAW_URL = "https://github.com/google/fonts/raw/main/ofl"
-# 初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
+
+
 class FontSource(TypedDict):
     files: dict[str, str]
     ofl_sha256: str
 
-
+# ofl_sha256 は初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
 SOURCES: dict[str, FontSource] = {
     "archivo": {
         "files": {
@@ -53,11 +54,11 @@ AxisLimits = dict[str, tuple[int, int]]
 
 
 class FontOutput(NamedTuple):
-    name: str  # 出力 woff2
-    family: str  # 元フォント族
-    filename: str  # 元ファイル
-    face: str  # 対象面 (latin / all)
-    axis_limits: AxisLimits | None  # 可変軸の制限
+    name: str
+    family: str
+    filename: str
+    face: Literal["latin", "all"]
+    axis_limits: AxisLimits | None
 
 
 OUTPUTS: list[FontOutput] = [
