@@ -74,7 +74,7 @@ export function buildTimelineAnimation(entries: TimelineEntry[]): { years: Timel
       `#${year.radioId}:checked ~ .center .htl-dots label[for="${year.radioId}"]{background-color:var(--accent)}`,
   );
 
-  // reduced-motion では帯を動かさず、about.css 側で横スクロールにする
+  // reduced-motion では帯を動かさず about.css 側で横スクロールにするので、年号で固定する規則も同じ条件で閉じる
   const css = [
     '@media (prefers-reduced-motion:no-preference){',
     `@keyframes htl-step{${stepFrames.join('')}}`,
@@ -82,8 +82,8 @@ export function buildTimelineAnimation(entries: TimelineEntry[]): { years: Timel
     `.htl{animation:htl-step ${totalMs}ms linear infinite}`,
     `.htl-dots label{animation-duration:${totalMs}ms}`,
     ...dotNames,
-    '}',
     ...pinned,
+    '}',
   ].join('\n');
 
   return { years, css };
