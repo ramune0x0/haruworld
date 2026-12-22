@@ -13,7 +13,7 @@
 .htl-radio { position: absolute; opacity: 0; pointer-events: none; }
 
 .htl-wrap {
-  width: 100vw; margin-left: calc(50% - 50vw); overflow-x: hidden; scroll-snap-type: x proximity; scroll-padding-inline: var(--htl-pad); padding-block: 8px 24px;
+  width: 100vw; margin-left: calc(50% - 50vw); overflow-x: hidden; padding-block: 8px 24px;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--htl-pad), #000 calc(100% - var(--htl-pad)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--htl-pad), #000 calc(100% - var(--htl-pad)), transparent);
 }
@@ -21,7 +21,7 @@
 .htl-wrap::-webkit-scrollbar-thumb { background-color: var(--divider); }
 .htl-wrap:hover .htl { animation-play-state: paused; }
 
-.htl { list-style: none; display: grid; grid-template-columns: repeat(var(--htl-cols), 260px); grid-template-rows: 1fr auto 1fr; width: max-content; padding-inline: var(--htl-pad); }
+.htl { list-style: none; display: grid; grid-template-columns: repeat(var(--htl-cols), var(--htl-col)); grid-template-rows: 1fr auto 1fr; width: max-content; padding-inline: var(--htl-pad); }
 .htl-year { grid-row: 2; height: 30px; display: flex; align-items: center; padding-left: 14px; margin-right: 2px; background: var(--band); color: var(--accent); font-family: var(--ff-latin); font-weight: 600; font-size: var(--base); letter-spacing: .1em; }
 .htl-item { position: relative; display: grid; padding-right: 28px; }
 .htl-item.above { grid-row: 1; align-self: end; padding-bottom: 26px; }
@@ -32,7 +32,7 @@
 .above::after { bottom: -4px; }
 .below::before { top: 0; }
 .below::after { top: -4px; }
-.htl-item time { display: block; font-family: var(--ff-latin); font-size: var(--sm); color: var(--ink-3); letter-spacing: .08em; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.htl-period { display: block; font-family: var(--ff-latin); font-size: var(--sm); color: var(--ink-3); letter-spacing: .08em; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
 .rec-name { font-size: var(--base); font-weight: 600; line-height: 1.4; letter-spacing: .04em; }
 .rec-sub { font-size: var(--sm); color: var(--ink-3); line-height: 1.5; }
 
@@ -44,4 +44,4 @@
 }
 .htl-dots label:hover { background-color: var(--ink-3); }
 
-@media (prefers-reduced-motion: reduce) { .htl-wrap { overflow-x: auto; } }
+@media (prefers-reduced-motion: reduce) { .htl-wrap { overflow-x: auto; } .htl-dots { display: none; } }

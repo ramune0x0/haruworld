@@ -3,10 +3,10 @@ import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import CloseLink from '../../components/CloseLink.astro';
 import '../../styles/about.css';
-import { timeline, formatPeriod } from './_timeline';
+import { timelineEntries, formatPeriod, toDatetime } from './_timeline';
 import { buildTimelineAnimation } from './_timelineAnimation';
 
-const { years, css: timelineCss } = buildTimelineAnimation(timeline);
+const { years, css: timelineCss } = buildTimelineAnimation(timelineEntries);
 ---
 
 <Layout title="About me — 峯村 春" preloadBold>
@@ -27,17 +27,19 @@ const { years, css: timelineCss } = buildTimelineAnimation(timeline);
       </dl>
     </div>
 
-    {years.map((_, k) => <input class="htl-radio" type="radio" name="tl" id={`tl-${k + 1}`} autocomplete="off" />)}
+    {years.map(({ radioId }) => <input class="htl-radio" type="radio" name="tl" id={radioId} autocomplete="off" />)}
     <div class="center">
       <p class="label section-head">Timeline</p>
       <div class="htl-wrap">
-        <ol class="htl" style={`--htl-cols:${timeline.length}`}>
+        <ol class="htl" style={`--htl-cols:${timelineEntries.length};--htl-col:260px`}>
           {years.map(({ year, start, end }) => (
             <li class="htl-year" style={`grid-column:${start + 1} / ${end + 2}`}>{year}</li>
           ))}
-          {timeline.map((entry, index) => (
+          {timelineEntries.map((entry, index) => (
             <li class={`htl-item ${index % 2 === 0 ? 'above' : 'below'}`} style={`grid-column:${index + 1}`}>
-              <time>{formatPeriod(entry)}</time>
+              {entry.to
+                ? <span class="htl-period">{formatPeriod(entry)}</span>
+                : <time class="htl-period" datetime={toDatetime(entry)}>{formatPeriod(entry)}</time>}
               <div class="rec-name">
                 {entry.titleHref ? <a href={entry.titleHref}>{entry.title}</a> : entry.title}{entry.titleSuffix}
               </div>
@@ -46,8 +48,8 @@ const { years, css: timelineCss } = buildTimelineAnimation(timeline);
           ))}
         </ol>
       </div>
-      <div class="htl-dots" aria-label="年で移動">
-        {years.map(({ year }, k) => <label for={`tl-${k + 1}`}>{year}</label>)}
+      <div class="htl-dots" role="group" aria-label="年で移動">
+        {years.map(({ year, radioId }) => <label for={radioId}>{year}</label>)}
       </div>
     </div>
 

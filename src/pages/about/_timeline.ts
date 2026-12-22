@@ -6,7 +6,7 @@ export interface TimelineEntry {
   /** YYYY.MM か 'now'。省略時は from だけを表示 */
   to?: string;
   title: string;
-  /** title のうちリンクにする範囲。titleHref があるとき title 全体がリンクになる */
+  /** あるとき title 全体を `<a>` にする */
   titleHref?: string;
   /** リンクの外に続ける語。"42 Tokyo" だけにリンクを張り「入学」には張らないため */
   titleSuffix?: string;
@@ -14,7 +14,7 @@ export interface TimelineEntry {
   lines: string[];
 }
 
-export const timeline: TimelineEntry[] = [
+export const timelineEntries: TimelineEntry[] = [
   {
     from: '2025.04',
     to: 'now',
@@ -57,6 +57,11 @@ export const timeline: TimelineEntry[] = [
     lines: ['GCP の Terraform の', 'CI/CD を構築・運用'],
   },
 ];
+
+/** `<time datetime>` 用。'2025.04' → '2025-04' */
+export function toDatetime({ from }: TimelineEntry): string {
+  return from.replace('.', '-');
+}
 
 export function formatPeriod({ from, to }: TimelineEntry): string {
   if (!to) return from;
