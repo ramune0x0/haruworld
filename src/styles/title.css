@@ -1,5 +1,5 @@
 .title { display: grid; place-items: center; text-align: center; padding: 14svh 20px 8svh; gap: 128px; }
-.name { display: inline-block; font-family: var(--ff-latin); font-stretch: expanded; font-weight: 600; font-size: 3.5rem; letter-spacing: .02em; line-height: 1; }
+.name { display: inline-block; font-family: var(--ff-latin); font-stretch: expanded; font-weight: 600; font-size: 3.5rem; letter-spacing: .02em; line-height: 1.2; }
 .tagline { font-family: var(--ff-latin); font-size: 1.0625rem; color: var(--ink-2); margin-top: var(--gap-s); letter-spacing: .08em; }
 .doors { display: flex; flex-direction: column; align-items: center; gap: 56px; }
 .doors a {
