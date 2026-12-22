@@ -2,39 +2,68 @@
 
 ## 方針
 
-- 静的サイト (Astro)。実行時 JS は Contact の Email 組み立て (inline script) だけ
-- CSS は各ページの `<style>` に inline。外部オリジンへのリクエストは無い
-- 見出しフォント (DotGothic16 / Silkscreen) だけセルフホスト。本文は OS のフォント
+- 白地のエディトリアル調。静的サイト (Astro) で、ページは トップ / About / Projects / Contact の 4 つ
+- 実行時 JS は Contact の Email 組み立て (inline script) だけ
+- CSS は共通の `global.css` と、ページ別の `title.css` / `about.css` / `projects.css` / `contact.css` に分け、各ページの `<style>` に inline する。外部オリジンへのリクエストは無い
+- 書体は 3 層。欧文は Archivo、和文を含む本文と強調は IBM Plex Sans JP (ウェイト 300 / 600)、フォールバックは OS の和文フォント。どれもサブセット化してセルフホストする
 - 全リンクは末尾スラッシュ付きの絶対パス (ビルド出力が `/x/index.html` で、ホスティングが `/x/` に正規化するため)
+- Skills ページは無い。`/skills/` へのリダイレクトも置かない
 
 ```mermaid
 flowchart LR
-  Title["/ (SCENE 00 / TITLE)"] --> About["/about/"]
-  About --> Projects["/projects/"]
-  Projects --> Skills["/skills/"]
-  Skills --> Contact["/contact/"]
-  Contact --> Title
+  Title["/"] --> About["/about/"]
+  Title --> Projects["/projects/"]
+  Title --> Contact["/contact/"]
+  About -- Close --> Title
+  Projects -- Close --> Title
+  Contact -- Close --> Title
 ```
 
 ## ルート
 
-| パス | 画面 | HUD (見出し右) | 画面下のコマンド |
-|---|---|---|---|
-| `/` | タイトル画面 | なし (左上 `SCENE 00 / TITLE`) | ABOUT / PROJECTS / SKILLS / CONTACT のメニュー |
-| `/about/` | セーブデータ画面 (経歴は枠内スクロール。720px 以下は枠を伸ばして全件表示) | `PLAYER / LV 19` | Title / Next: Projects |
-| `/projects/` | セーブファイル一覧 (3 件ずつのページ送り) | `SAVE DATA / 4 FILES` | Back: About / Next: Skills |
-| `/skills/` | ステータス画面 | `STATUS / LV 19` | Back: Projects / Next: Contact |
-| `/contact/` | 選択肢ウィンドウ (連絡先 4 件 + その他 2 件) | `LINKS / 06` | Back: Skills / Title |
+| パス | 内容 | `<title>` |
+|---|---|---|
+| `/` | ワードマークと入口 3 つ (About me / Projects / Contact) | `峯村 春 — Haru Minemura` |
+| `/about/` | プロフィール 2 列と横タイムライン | `About me — 峯村 春` |
+| `/projects/` | 1 画面 1 件のスライド | `Projects — 峯村 春` |
+| `/contact/` | Email と SNS | `Contact — 峯村 春` |
+| `/works/` | `astro.config.mjs` の `redirects` で `/projects/` へ転送 (meta refresh + canonical のページ) | — |
 
-- 全ページ右上の日付はビルド日 (Asia/Tokyo、`YYYY.MM.DD`)
-- 読み込み演出は無い。全要素を初描画と同時に出す (段階表示は待たされて見えるため廃止。動きは廊下の歩行とカーソルの点滅だけ)
-- `/projects/` は `projects/_entries.ts` の掲載データを `date` (YYYY.MM) の新しい順に並べ、3 件ずつのページに分ける。FILE 番号は表示順、HUD の件数は総数
-- サムネイルは `_entries.ts` の `thumb` に `src/assets/projects/` の PNG を import して渡す。ビルド時に astro:assets が 352 / 704px 幅の WebP に変換し、16:9 の枠に切り抜いて表示する。`thumb` が無い項目は `NO IMAGE YET` の枠
-- ページ送りは JS を使わず radio + label で行う。radio は視覚的にだけ隠してフォーカス可能にし、← → キーでも切り替わる。URL とスクロール位置は変わらない。CSS が効かない環境では全件が縦に並ぶ
-- `/works/` は `astro.config.mjs` の `redirects` で `/projects/` へ転送 (静的ビルドなので meta refresh + canonical のページ。ホスティングに依存しない)
-- ページタイトルは トップが `Haruworld — Engineer & Designer`、他は `About — Haruworld` の形式
+下層 3 ページは左上に固定のページ名ラベル (`PageHead`)、末尾に Close (トップへ戻る) を持つ。
 
-## Contact の Email
+## トップ
+
+- 入口 3 つの `h2` は 1 文字 1 `span` (空白は NBSP) に分け、flex の `space-between` で幅いっぱいに揃える。読み上げ用に `aria-label` を付ける
+- hover と focus で背景が左から 0.35s で 100% まで広がる。reduced-motion では遷移なし
+- Archivo だけを data URI で HTML に埋め込み (`font-display: block`)、ワードマークの FOUT を避ける。Plex は外部ファイル
+
+## About
+
+- 上段にプロフィール 2 列 (NAME / BASED / SCHOOL / ROLE と、LANGUAGES / CLOUD / CI / SERVER / WEB / APP)
+- タイムラインは `about/_timeline.ts` が正本。項目は 1 本の線の上下に交互に置く
+- 年ごとの帯・年号ボタン (radio + label)・keyframes は `about/_timelineAnimation.ts` が項目から生成する。項目を 1 件足すだけで揃う
+- 自動送りは年ごとに 4.5s 停車、0.7s で次の年へ移動し、最後に 1.0s で先頭へ戻る。ループする。タイムライン上にマウスを置くと一時停止
+- 年号ボタンを押すとその年で固定し、自動送りを止める。JS は使わない
+- reduced-motion では自動送りを止め、タイムラインを横スクロールにする
+
+## Projects
+
+- `projects/_entries.ts` の掲載データを `date` (YYYY.MM) の新しい順に並べ、1 画面 1 件のスライドにする。最後に Close のスライドが付く。縦の scroll-snap (`html` に `scroll-snap-type: y mandatory`)
+- 画面は左 1/3 が文字 (題字・年月・技術と人数・説明・リンク)、右 2/3 がビジュアル。右側は薄灰の台
+- 説明文は 1 要素 = 1 行。行内の `{ nowrap }` 断片は途中で折らない
+- ビジュアルは動画か画像
+  - 動画は `src/assets/projects/` の mp4 を import した URL を `<video muted autoplay loop playsinline poster>` で再生する。素材は再エンコードしない。ポスターは同じディレクトリの jpg
+  - 画像は同ディレクトリの PNG を import し、astro:assets が WebP に変換する。先頭のスライドだけ eager、他は lazy
+- reduced-motion では `video` を隠し、同じポスターの `<img class="slide-poster">` を出す。通常時は `display: none` かつ lazy なので読み込まれない
+- 760px 以下は縦積み (スライドの高さは内容次第)。それ以外のモバイル対応は未実施
+- 右上に GitHub と Zenn へのリンク (アイコンは Simple Icons の path を同梱)
+
+## Contact
+
+- 一言、Email (主役の 1 行)、SNS 4 件 (X / Discord / Instagram / LinkedIn) を中央寄りの 1 ブロックに置く
+- SNS は `contact/_sns.ts` が正本 (service / href / handle / icon)。X は `@_haruworld`
+
+### Email
 
 `href` と表示文字列を inline script で `h.minemura.0x@gmail.com` に組み立てる。
 Cloudflare のプロキシを通すと Email Obfuscation が HTML 中のアドレス文字列に反応して JS を注入するため、dist の HTML にアドレスのリテラルを残さない (現在はプロキシ無しで Vercel が直接配信しているが、再び通しても壊れないようにしておく)。
@@ -42,17 +71,16 @@ JS 無効時は `h.minemura.0x [at] gmail.com` と表示され、リンク先は
 
 ## 性能予算
 
-キャッシュ空・3G 相当 (300ms / 1.6Mbps)・favicon 除外・3 回中央値。
+キャッシュ空・3G 相当 (300ms / 1.6Mbps)・favicon 除外・3 回中央値。仮の値で、実測後に見直す。
 
-| 項目 | `/` | 画面 4 ページ |
+| ページ | リクエスト数 | 転送量 (gzip) |
 |---|---|---|
-| リクエスト数 | 1 | 4 以下 + 表示中のサムネイル枚数 |
-| 転送量 (gzip) | 25KB 以下 | 45KB 以下 |
-| first paint | 500ms 以下 | 600ms 以下 |
-| load | — | 1,200ms 以下 |
+| `/` | 2 以下 | 95KB 以下 |
+| `/about/` | 4 以下 | 140KB 以下 |
+| `/contact/` | 3 以下 | 90KB 以下 |
+| `/projects/` | HTML + woff2 で 3 以下 | 90KB 以下 (動画 2 本と画像は別枠で 2.3MB 以下) |
 
-`/` は Latin 2 面のフォントを data URI で HTML に埋め込み 1 リクエストにする。
-画面ページは woff2 3 本を preload する。サムネイルは 1 ページ目の分だけ初期表示で読み込み (eager)、2 ページ目以降は表示したときに読み込む (lazy)。計測は DPR 1 なので 352px 幅 (1 枚 5KB 前後) が選ばれる。woff2 はハッシュ付きファイル名で `/_astro/` 配下に出力され、Vercel が `immutable` で配信する。
+first paint は全ページ 600ms 以下。woff2 はハッシュ付きファイル名で `/_astro/` 配下に出力され、Vercel が `immutable` で配信する。
 
 ## フォントの再生成
 
@@ -66,9 +94,10 @@ pnpm fonts:check
 ```
 
 - `pnpm fonts` は `dist/` の HTML から文字を集め、`src/assets/fonts/` の woff2 と `charset-*.txt` を更新する
+- 生成物は `archivo-latin.woff2` (Latin のみ、wght 400–600 / wdth 100–125 の可変 1 本)、`ibmplexsansjp-300.woff2`、`ibmplexsansjp-600.woff2` (全文字)
 - 元フォントは初回に `node_modules/.cache/font-sources/` へダウンロードされる。sha256 は `scripts/subset-fonts.py` に固定している
-- unicode-range の分割 (Latin: U+0000-00FF / U+2014 / U+25B6、それ以外: JP) は `scripts/subset-fonts.py` と `src/components/FontFaces.astro` で一致させる
-- 方式の選定理由は [ADR 0001](../adr/0001-heading-font-subsetting.md)
+- 軸の範囲と文字集合は `scripts/subset-fonts.py` の `OUTPUTS` と `src/components/FontFaces.astro` で一致させる
+- 方式の選定理由は [ADR 0001](../adr/0001-heading-font-subsetting.md)、書体の置き換えは [ADR 0002](../adr/0002-body-font-selfhost.md)
 
 ## 計測手順
 

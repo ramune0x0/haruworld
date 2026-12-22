@@ -10,13 +10,13 @@
 
 ## Fonts
 
-見出しだけセルフホストし、本文は OS のフォントを使う。
+セルフホストし、使う文字だけにサブセット化した woff2 を `src/assets/fonts/` に置く。
 
-- [DotGothic16](https://fonts.google.com/specimen/DotGothic16) - 日本語・英数字の見出し
-- [Silkscreen](https://fonts.google.com/specimen/Silkscreen) - HUD の英字ラベル
+- [Archivo](https://fonts.google.com/specimen/Archivo) - 欧文 (Latin のみ、可変 1 本)
+- [IBM Plex Sans JP](https://fonts.google.com/specimen/IBM+Plex+Sans+JP) - 和文を含む本文と強調 (300 / 600)
 
-サイトに現れる文字だけにサブセット化した woff2 を `src/assets/fonts/` に置く。文言を変えたら `pnpm build` → `pnpm fonts` → `pnpm build` で再生成する。
-経緯は [ADR 0001](docs/adr/0001-heading-font-subsetting.md)。
+文言を変えたら `pnpm build` → `pnpm fonts` → `pnpm build` で再生成する。
+経緯は [ADR 0001](docs/adr/0001-heading-font-subsetting.md) と [ADR 0002](docs/adr/0002-body-font-selfhost.md)。
 
 ## Commands
 
@@ -26,6 +26,6 @@
 | `pnpm dev` | 開発サーバー起動 (`localhost:4321`) |
 | `pnpm build` | 本番ビルド (`./dist/`) |
 | `pnpm preview` | ビルド結果のプレビュー |
-| `pnpm fonts` | `dist/` の文字から見出しフォントを再生成 (要 uv) |
+| `pnpm fonts` | `dist/` の文字からフォントを再生成 (要 uv) |
 | `pnpm fonts:check` | 生成済みフォントが `dist/` の文字を網羅しているか検証 |
 | `pnpm perf <url> <label> [latencyMs] [downMbps]` | キャッシュ無しの初回読み込みを 3 回計測して中央値を出す (`scripts/perf/serve-gzip.py` と併用) |
