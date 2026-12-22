@@ -1,342 +1,141 @@
-/* レイアウト: 映画のワンシーン (レターボックス + 字幕) の上に 8bit の HUD を重ねる。単一ダークテーマ。 */
 :root {
-  --bg: #0a0a0f;
-  --bg-film: #121017;
-  --panel: #674D9E;
-  --panel-deep: #3b2a63;
-  --cursor: #ACFF09;
-  --fg: #f2efe9;
-  --fg-muted: #8f8a9c;
-  --line: #2a2634;
-  --font-pixel-jp: 'DotGothic16', 'Noto Sans JP', sans-serif;
-  --font-pixel-en: 'Silkscreen', 'DotGothic16', monospace;
-  --font-body: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', 'Meiryo', system-ui, sans-serif;
-  /* ブラウン管テレビの 4:3 画面の幅。高さに合わせて決め、トップと画面 4 ページで同じ大きさにする。
-     160px は枠の上下にある余白 (padding・ロゴ行・gap で約 128px) より大きく取り、端数でページがスクロールしないようにする */
-  --crt-width: min(100%, calc((100svh - 160px) * 4 / 3));
-  color-scheme: dark;
+  --ground: #ffffff;
+  --ground-2: #f4f5f7;
+  --band: #eef1f5;
+  --ink: #16161a;
+  --ink-2: #3c3c3a;
+  --ink-3: #6b6b64;
+  --accent: #1e3a5f;
+  --divider: #dcdee2;
+  --ff: 'IBM Plex Sans JP', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --ff-latin: 'Archivo', var(--ff);
+  --sm: 0.75rem;
+  --base: 0.875rem;
+  --md: 1rem;
+  --lg: 1.375rem;
+  --gap-s: 8px;
+  --gap-m: 56px;
+  --gap-l: 104px;
+  --gutter: clamp(20px, 5vw, 56px);
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.9;
-  -webkit-font-smoothing: antialiased;
-}
-
-a { color: inherit; text-decoration: none; }
-
-a:focus-visible, button:focus-visible { outline: 2px solid var(--cursor); outline-offset: 3px; }
-
-.wrap {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 24px 96px;
-  display: grid;
-  gap: 72px;
-}
-
-/* ---------- HUD 共通 ---------- */
-.hud {
-  font-family: var(--font-pixel-en);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  line-height: 1;
-}
-
-.hud--on { color: var(--cursor); }
-
-.section-head {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 12px;
-  margin-bottom: 28px;
-}
-
-.section-head h2 {
-  font-family: var(--font-pixel-jp);
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 1;
-  margin: 0;
-  letter-spacing: 0.02em;
-}
-
-.section-head .hud { margin-left: auto; }
-
-/* ---------- トップ: タイトル画面 ---------- */
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.topbar .logo {
-  font-family: var(--font-pixel-jp);
-  font-size: 18px;
-  letter-spacing: 0.04em;
-}
-
-.topbar nav { display: flex; gap: 22px; flex-wrap: wrap; }
-
-.topbar nav a { position: relative; padding: 6px 0; }
-
-.topbar nav a::before {
-  content: '▶';
-  position: absolute;
-  left: -14px;
-  color: var(--cursor);
-  opacity: 0;
-  font-size: 8px;
-  top: 8px;
-}
-
-.topbar nav a:hover { color: var(--fg); }
-
-.topbar nav a:hover::before, .topbar nav a[aria-current="page"]::before { opacity: 1; }
-
-.topbar nav a[aria-current="page"] { color: var(--fg); }
-
-.frame {
-  position: relative;
-  aspect-ratio: 21 / 9;
-  max-width: 100%;
-  background:
-    radial-gradient(ellipse 70% 90% at 65% 40%, #2b1f3f 0%, rgba(43,31,63,0) 60%),
-    radial-gradient(ellipse 50% 60% at 20% 80%, #1d1a12 0%, rgba(29,26,18,0) 70%),
-    var(--bg-film);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
-
-.frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 100% 100% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%);
-}
-
-.frame__hud {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 18px;
-  position: relative;
-  z-index: 1;
-}
-
-.frame__title {
-  align-self: center;
-  padding: 0 clamp(18px, 6vw, 72px);
-  position: relative;
-  z-index: 1;
-}
-
-.frame__title .hud { margin-bottom: 14px; }
-
-.frame__title h1 .cur {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.9em;
-  background: var(--cursor);
-  vertical-align: -0.08em;
-  margin-left: 0.12em;
-  animation: blink 1s steps(1) infinite;
-}
-
-.frame__title p {
-  margin: 14px 0 0;
-  color: var(--fg-muted);
-  font-size: 14px;
-  max-width: 36em;
-}
-
-/* Netflix 風字幕: 白・中太・黒の縁取り・下中央 */
-.subtitle {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 0 18px 28px;
-  min-height: 92px;
-  display: grid;
-  align-items: end;
-}
-
-.subtitle span {
-  grid-area: 1 / 1;
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: clamp(15px, 2.2vw, 22px);
-  line-height: 1.6;
-  color: #fff;
-  text-shadow:
-    0 0 2px #000, 0 0 2px #000, 0 0 2px #000,
-    0 2px 6px rgba(0,0,0,0.9);
-  animation: cue 0.6s steps(3) 0.6s both;
-}
-
-@keyframes cue { from { opacity: 0; } to { opacity: 1; } }
-
-@keyframes blink { 50% { opacity: 0; } }
-
-/* ---------- About me: セーブデータ画面 ---------- */
-.about {
-  display: grid;
-  grid-template-columns: minmax(240px, 1fr) 2fr;
-  gap: 40px 56px;
-}
-
-.about__id h3 small {
-  display: block;
-  font-family: var(--font-pixel-en);
-  font-size: 11px;
-  color: var(--fg-muted);
-  letter-spacing: 0.1em;
-  margin-top: 8px;
-}
-
-.about__id p:not(.hud) { margin: 0; color: var(--fg-muted); font-size: 14px; line-height: 1.9; }
-
-.log {
-  list-style: none;
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
-  border-left: 2px solid var(--line);
+  box-sizing: border-box;
 }
 
-.log li::before {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: 6px;
-  width: 12px; height: 12px;
-  background: var(--bg);
-  border: 2px solid var(--fg);
+html {
+  background: var(--ground);
 }
 
-.log li:first-child::before { background: var(--cursor); border-color: var(--cursor); }
-
-.log__t { font-family: var(--font-pixel-en); font-size: 10px; color: var(--cursor); letter-spacing: 0.1em; }
-
-/* ---------- Projects: ステージセレクト ---------- */
-.stages {
+body {
+  font-family: var(--ff);
+  font-size: var(--base);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  word-break: auto-phrase;
+  line-break: strict;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100svh;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 28px 24px;
+  grid-template-rows: auto 1fr auto;
 }
 
-.stage {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 14px;
-  padding: 20px 20px 18px;
-  border: 2px solid var(--fg);
-  background: var(--bg);
-  box-shadow: 6px 6px 0 var(--panel);
-  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
-  min-width: 0;
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.3s ease-out;
 }
 
-.stage:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--panel); }
-
-.stage__thumb {
-  aspect-ratio: 16 / 9;
-  max-width: 100%;
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  background: repeating-linear-gradient(
-    0deg, var(--bg-film) 0 2px, #16131d 2px 4px
-  );
-  color: var(--fg-muted);
-  font-family: var(--font-pixel-en);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+a:hover {
+  opacity: 0.5;
 }
 
-/* 画像は 16:9 の枠に合わせて切り抜く。元画像の比率が違っても枠の高さを変えない */
-.stage__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.stage h3 {
-  font-family: var(--font-pixel-jp);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.25;
-  margin: 0;
+.nb {
+  white-space: nowrap;
 }
 
-.stage h3 small {
-  display: block;
-  font-family: var(--font-pixel-en);
-  font-size: 10px;
-  color: var(--cursor);
-  letter-spacing: 0.1em;
-  margin-bottom: 8px;
+.label {
+  font-family: var(--ff-latin);
+  font-size: var(--sm);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-.stage p { margin: 0; color: var(--fg-muted); font-size: 14px; line-height: 1.8; }
-
-.stage__meta {
+.page-head {
+  position: fixed;
+  top: 20px;
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 3;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-
-.stack { display: flex; gap: 10px; flex-wrap: wrap; }
-
-.stack span { font-family: var(--font-pixel-en); font-size: 10px; color: var(--fg); letter-spacing: 0.06em; }
-
-.links { display: flex; gap: 14px; }
-
-.links a { font-family: var(--font-pixel-en); font-size: 10px; color: var(--cursor); letter-spacing: 0.06em; border-bottom: 1px solid currentColor; }
-
-.links a:hover { background: var(--cursor); color: var(--bg); }
-
-/* ---------- Skills: ステータス画面 (抜粋) ---------- */
-.status {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px 48px;
-}
-
-.status__row {
-  display: grid;
-  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 16px;
-  padding: 8px 0;
-  border-bottom: 1px dotted var(--line);
+  color: var(--ink-3);
 }
 
-.status__row b { font-family: var(--font-pixel-jp); font-weight: 400; font-size: 16px; }
-
-.status__row b small { color: var(--fg-muted); font-size: 12px; margin-left: 10px; font-family: var(--font-body); }
-
-.meter { display: flex; gap: 3px; }
-
-.meter i {
-  width: 14px; height: 10px;
-  border: 1px solid var(--fg-muted);
+.head-links {
+  display: flex;
+  gap: 28px;
 }
 
-.meter i.on { background: var(--cursor); border-color: var(--cursor); }
+.head-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ff-latin);
+  font-size: var(--sm);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
 
-@media (max-width: 720px) { .about { grid-template-columns: 1fr; } }
+.head-links a:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.ico {
+  display: block;
+  fill: currentColor;
+}
+
+.head-links .ico {
+  width: 15px;
+  height: 15px;
+}
+
+.close {
+  font-family: var(--ff-latin);
+  font-size: var(--sm);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.close::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  transform: rotate(45deg);
+}
+
+.close-row {
+  text-align: center;
+  padding-block: 56px 0;
+}
