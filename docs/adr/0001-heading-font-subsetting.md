@@ -1,5 +1,7 @@
 # ADR 0001: 見出しフォントのサブセット生成方式
 
+書体と unicode-range 分割は [0002](0002-body-font-selfhost.md) で置き換えた。生成方式 (b) は継続している。
+
 ## 状況
 
 見出し用の DotGothic16 / Silkscreen を、外部 CDN に頼らずセルフホストしたい。
