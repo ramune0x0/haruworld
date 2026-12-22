@@ -56,13 +56,16 @@ export function buildTimelineAnimation(entries: TimelineEntry[]): { years: Timel
     `100%{transform:translateX(${offset(years[0])})}`,
   ];
 
-  const dotKeyframes = years.map((_, k) => {
-    const color = (yearIndex: number): string => `background-color:var(${yearIndex === k ? '--accent' : '--divider'})`;
+  const dotKeyframes = years.map((_, labelYearIndex) => {
+    const color = (yearIndex: number): string =>
+      `background-color:var(${yearIndex === labelYearIndex ? '--accent' : '--divider'})`;
     const frames = [...stops.map(({ at, yearIndex }) => `${at}{${color(yearIndex)}}`), `100%{${color(0)}}`];
-    return `@keyframes htl-dot-${k + 1}{${frames.join('')}}`;
+    return `@keyframes htl-dot-${labelYearIndex + 1}{${frames.join('')}}`;
   });
 
-  const dotNames = years.map(({ radioId }, k) => `.htl-dots label[for="${radioId}"]{animation-name:htl-dot-${k + 1}}`);
+  const dotNames = years.map(
+    ({ radioId }, labelYearIndex) => `.htl-dots label[for="${radioId}"]{animation-name:htl-dot-${labelYearIndex + 1}}`,
+  );
 
   const pinned = years.map(
     (year) =>
