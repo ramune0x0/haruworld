@@ -1,0 +1,8 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<header class="page-head"><span class="label">{label}</span><slot /></header>

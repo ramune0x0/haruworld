@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import CloseLink from '../../components/CloseLink.astro';
+import '../../styles/about.css';
+import { timelineEntries, formatPeriod, toDatetime } from './_timeline';
+import { buildTimelineAnimation } from './_timelineAnimation';
+
+const { years, css: timelineCss } = buildTimelineAnimation(timelineEntries);
+---
+
+<Layout title="haruworld" preloadBold>
+  <PageHead label="About me" />
+  <main class="about-screen">
+    <div class="cols-wrap">
+      <dl class="cols">
+        <div><dt>Name</dt><dd>峯村 春 / Haru Minemura</dd></div>
+        <div><dt>Based</dt><dd>東京</dd></div>
+        <div><dt>School</dt><dd><a href="https://42tokyo.jp/">42 Tokyo</a> / Circle 5</dd></div>
+        <div><dt>Role</dt><dd>Engineer / Designer</dd></div>
+      </dl>
+      <dl class="cols">
+        <div><dt>Languages</dt><dd>C / C++ / TypeScript / Bash</dd></div>
+        <div><dt>Cloud / CI</dt><dd>GCP / Terraform / GitHub Actions</dd></div>
+        <div><dt>Server</dt><dd>Linux / Docker / Nginx / TLS</dd></div>
+        <div><dt>Web / App</dt><dd>Next.js / Astro / Unity / Figma</dd></div>
+      </dl>
+    </div>
+
+    {years.map(({ radioId }) => <input class="htl-radio" type="radio" name="tl" id={radioId} autocomplete="off" />)}
+    <div class="center">
+      <p class="label section-head">Timeline</p>
+      <div class="htl-wrap">
+        <ol class="htl" style={`--htl-cols:${timelineEntries.length};--htl-col:260px`}>
+          {years.map(({ year, start, end }) => (
+            <li class="htl-year" style={`grid-column:${start + 1} / ${end + 2}`}>{year}</li>
+          ))}
+          {timelineEntries.map((entry, index) => (
+            <li class={`htl-item ${index % 2 === 0 ? 'above' : 'below'}`} style={`grid-column:${index + 1}`}>
+              {entry.to
+                ? <span class="htl-period">{formatPeriod(entry)}</span>
+                : <time class="htl-period" datetime={toDatetime(entry)}>{formatPeriod(entry)}</time>}
+              <div class="rec-name">
+                {entry.titleHref ? <a href={entry.titleHref}>{entry.title}</a> : entry.title}{entry.titleSuffix}
+              </div>
+              <div class="rec-sub">{entry.lines.map((line, i) => <>{i > 0 && <br />}{line}</>)}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="htl-dots" role="group" aria-label="年で移動">
+        {years.map(({ year, radioId }) => <label for={radioId}>{year}</label>)}
+      </div>
+    </div>
+
+    <div><CloseLink /></div>
+  </main>
+  <style is:inline set:html={timelineCss}></style>
+</Layout>

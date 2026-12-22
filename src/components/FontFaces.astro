@@ -1,23 +1,23 @@
 ---
-// unicode-range の分割は scripts/subset-fonts.py の Latin/JP 判定と一致させること
-import latinUrl from '../assets/fonts/dotgothic16-latin.woff2?no-inline';
-import jpUrl from '../assets/fonts/dotgothic16-jp.woff2?no-inline';
-import silkUrl from '../assets/fonts/silkscreen-latin.woff2?no-inline';
-import latinData from '../assets/fonts/dotgothic16-latin.woff2?inline';
-import silkData from '../assets/fonts/silkscreen-latin.woff2?inline';
+// 文字集合と軸の範囲は scripts/subset-fonts.py の OUTPUTS と一致させること
+import archivoUrl from '../assets/fonts/archivo-latin.woff2?no-inline';
+import archivoData from '../assets/fonts/archivo-latin.woff2?inline';
+import plex300Url from '../assets/fonts/ibmplexsansjp-300.woff2?no-inline';
+import plex600Url from '../assets/fonts/ibmplexsansjp-600.woff2?no-inline';
 
 interface Props {
-  /** true のとき Latin 2 面を data URI で埋め込み preload を出さない (トップ用) */
-  inline?: boolean;
+  /** true のとき Archivo を data URI で埋め込む (トップ用)。Plex は常に外部ファイル */
+  inlineLatin?: boolean;
+  /** 600 を使うページ (About) だけ preload する */
+  preloadBold?: boolean;
 }
-const { inline = false } = Astro.props;
-const LATIN_RANGE = 'U+0000-00FF, U+2014, U+25B6';
-const JP_RANGE = 'U+0100-2013, U+2015-25B5, U+25B7-10FFFF';
+const { inlineLatin = false, preloadBold = false } = Astro.props;
 const css = [
-  `@font-face{font-family:'DotGothic16';src:url(${inline ? latinData : latinUrl}) format('woff2');font-weight:400;font-display:${inline ? 'block' : 'swap'};unicode-range:${LATIN_RANGE}}`,
-  `@font-face{font-family:'DotGothic16';src:url(${jpUrl}) format('woff2');font-weight:400;font-display:swap;unicode-range:${JP_RANGE}}`,
-  `@font-face{font-family:'Silkscreen';src:url(${inline ? silkData : silkUrl}) format('woff2');font-weight:400;font-display:swap}`,
+  `@font-face{font-family:'Archivo';src:url(${inlineLatin ? archivoData : archivoUrl}) format('woff2');font-weight:400 600;font-stretch:100% 125%;font-display:${inlineLatin ? 'block' : 'swap'}}`,
+  `@font-face{font-family:'IBM Plex Sans JP';src:url(${plex300Url}) format('woff2');font-weight:300;font-display:swap}`,
+  `@font-face{font-family:'IBM Plex Sans JP';src:url(${plex600Url}) format('woff2');font-weight:600;font-display:swap}`,
 ].join('');
+const preloads = [...(inlineLatin ? [] : [archivoUrl]), plex300Url, ...(preloadBold ? [plex600Url] : [])];
 ---
-{!inline && [latinUrl, jpUrl, silkUrl].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+{preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 <style set:html={css}></style>

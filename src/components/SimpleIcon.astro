@@ -1,0 +1,10 @@
+---
+import { simpleIconPaths, type SimpleIconName } from './simpleIconPaths';
+
+interface Props {
+  name: SimpleIconName;
+}
+const { name } = Astro.props;
+---
+
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d={simpleIconPaths[name]} /></svg>
