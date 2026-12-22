@@ -21,13 +21,15 @@ flowchart LR
 
 ## ルート
 
-| パス | 内容 | `<title>` |
-|---|---|---|
-| `/` | ワードマークと入口 3 つ (About me / Projects / Contact) | `峯村 春 — Haru Minemura` |
-| `/about/` | プロフィール 2 列と横タイムライン | `About me — 峯村 春` |
-| `/projects/` | 1 画面 1 件のスライド | `Projects — 峯村 春` |
-| `/contact/` | Email と SNS | `Contact — 峯村 春` |
-| `/works/` | `astro.config.mjs` の `redirects` で `/projects/` へ転送 (meta refresh + canonical のページ) | — |
+`<title>` は 4 ページとも `haruworld`。
+
+| パス | 内容 |
+|---|---|
+| `/` | ワードマークと入口 3 つ (About me / Projects / Contact) |
+| `/about/` | プロフィール 2 列と横タイムライン |
+| `/projects/` | 1 画面 1 件のスライド |
+| `/contact/` | Email と SNS |
+| `/works/` | `astro.config.mjs` の `redirects` で `/projects/` へ転送 (meta refresh + canonical のページ) |
 
 下層 3 ページは左上に固定のページ名ラベル (`PageHead`)、末尾に Close (トップへ戻る) を持つ。
 
