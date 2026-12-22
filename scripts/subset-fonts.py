@@ -28,7 +28,8 @@ class FontSource(TypedDict):
     files: dict[str, str]
     ofl_sha256: str
 
-# ofl_sha256 は初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
+
+# sha256 は初回ダウンロード時に記録した値。上流の差し替えを検知してビルドの再現性を保つ
 SOURCES: dict[str, FontSource] = {
     "archivo": {
         "files": {
@@ -51,13 +52,14 @@ LATIN_EXTRA = "—"
 LATIN_MAX_CODEPOINT = 0xFF
 
 AxisLimits = dict[str, tuple[int, int]]
+Face = Literal["latin", "all"]
 
 
 class FontOutput(NamedTuple):
     name: str
     family: str
     filename: str
-    face: Literal["latin", "all"]
+    face: Face
     axis_limits: AxisLimits | None
 
 
@@ -141,7 +143,7 @@ def ensure_ofl(family: str, cache_dir: Path) -> Path:
     return ofl_path
 
 
-def charset_of(face: str, latin: str, all_chars: str) -> str:
+def charset_of(face: Face, latin: str, all_chars: str) -> str:
     return latin if face == "latin" else all_chars
 
 
