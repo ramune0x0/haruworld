@@ -72,14 +72,14 @@ JS 無効時は `h.minemura.0x [at] gmail.com` と表示され、リンク先は
 
 ## 性能予算
 
-キャッシュ空・3G 相当 (300ms / 1.6Mbps)・favicon 除外・3 回中央値。`/projects/` の予算は保留中で、実測値だけ載せる。
+キャッシュ空・3G 相当 (300ms / 1.6Mbps)・favicon 除外・3 回中央値。`/projects/` はポスター画像と動画をどう予算に含めるかが未決で、予算を置かず実測値だけ載せる。
 
-| ページ | リクエスト数 | 転送量 (gzip) | 実測 (2026-12-22) |
+| ページ | リクエスト数 | 転送量 (gzip) | 実測 2026-12-22 (リクエスト / gzip / first paint) |
 |---|---|---|---|
-| `/` | 2 以下 | 95KB 以下 | 2 / 77KB / first paint 580ms |
+| `/` | 2 以下 | 95KB 以下 | 2 / 77KB / 580ms |
 | `/about/` | 4 以下 | 140KB 以下 | 4 / 130KB / 460ms |
 | `/contact/` | 3 以下 | 90KB 以下 | 3 / 79KB / 460ms |
-| `/projects/` | 保留 | 保留 | 7 / 266KB / 464ms (HTML + woff2 3 本 + ポスター jpg 2 枚 + webp 1 枚。mp4 2 本 2.1MB は別) |
+| `/projects/` | 未決 | 未決 | 7 / 266KB / 464ms。内訳は HTML、woff2 3 本、ポスター jpg 2 枚、webp 1 枚。mp4 2 本 2.1MB は計測外 |
 
 first paint は全ページ 600ms 以下。woff2 はハッシュ付きファイル名で `/_astro/` 配下に出力され、Vercel が `immutable` で配信する。
 
