@@ -55,6 +55,7 @@ flowchart LR
   - 動画は `src/assets/projects/` の mp4 を import した URL を `<video muted autoplay loop playsinline poster>` で再生する。素材は再エンコードしない。ポスターは同じディレクトリの jpg
   - 画像は同ディレクトリの PNG を import し、astro:assets が WebP に変換する。先頭のスライドだけ eager、他は lazy
 - reduced-motion では `video` を隠し、同じポスターの `<img class="slide-poster">` を出す。通常時は `display: none` かつ lazy なので読み込まれない
+- 最後の Close のスライドも右 2/3 の台を残す (760px 以下も)
 - 760px 以下は縦積み (スライドの高さは内容次第)。それ以外のモバイル対応は未実施
 - 右上に GitHub と Zenn へのリンク (アイコンは Simple Icons の path を同梱)
 

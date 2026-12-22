@@ -1,6 +1,6 @@
 # haruworld
 
-nymphaea.dev のポートフォリオサイト。白地のエディトリアル調の 4 ページ構成 (トップ / About / Projects / Contact)。
+nymphaea.dev のポートフォリオサイト。白地のエディトリアル調の 4 ページ構成 (トップ / About / Projects / Contact)。Skills ページは無い。
 
 ## 技術スタック
 
@@ -43,4 +43,3 @@ scripts/          # フォント生成 (subset-fonts.py) / 速度計測 (perf/)
 
 - カラー: 白地 `#FFFFFF`、墨 `#16161A`、アクセントの紺 `#1E3A5F`
 - フォント 3 層: Archivo (欧文) / IBM Plex Sans JP (和文・本文) / OS の和文 (フォールバック)
-- Skills ページは無い。Projects の動画は `src/assets/projects/` に置いて import する

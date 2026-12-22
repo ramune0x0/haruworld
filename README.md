@@ -15,7 +15,7 @@
 - [Archivo](https://fonts.google.com/specimen/Archivo) - 欧文 (Latin のみ、可変 1 本)
 - [IBM Plex Sans JP](https://fonts.google.com/specimen/IBM+Plex+Sans+JP) - 和文を含む本文と強調 (300 / 600)
 
-文言を変えたら `pnpm build` → `pnpm fonts` → `pnpm build` で再生成する。
+文言を変えたら `pnpm build` → `pnpm fonts` → `pnpm build` → `pnpm fonts:check` で再生成と検証をする。
 経緯は [ADR 0001](docs/adr/0001-heading-font-subsetting.md) と [ADR 0002](docs/adr/0002-body-font-selfhost.md)。
 
 ## Commands
