@@ -49,7 +49,7 @@ export const projectEntries: ProjectEntry[] = [
       ['TLS の入口だけを公開し、'],
       ['アプリと DB は内部ネットワークに隔離。'],
     ],
-    links: [{ label: 'Repo', href: 'https://github.com/ramune0x0/inception' }],
+    links: [],
     visual: {
       kind: 'image',
       src: inceptionOverview,
